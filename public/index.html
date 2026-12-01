@@ -597,7 +597,7 @@ function setBg(v){
   render();
 }
 
-// ============ REMOVE BG (OpenAI) ============
+// ============ REMOVE BG (via Worker proxy → OpenAI) ============
 async function removeBg(){
   if(!S.img)return;
   const key=S.cfg.key;
@@ -610,30 +610,25 @@ async function removeBg(){
     const sc=Math.min(1,1024/Math.max(iw,ih));
     tc.width=Math.round(iw*sc);tc.height=Math.round(ih*sc);
     tc.getContext('2d').drawImage(S.img,0,0,tc.width,tc.height);
-    const blob=await new Promise(r=>tc.toBlob(r,'image/png'));
+    const dataUrl=tc.toDataURL('image/png');
     upOv('Procesando con IA...',50);
-    const model=S.cfg.model||'gpt-image-1';
-    const fd=new FormData();
-    fd.append('model',model);
-    fd.append('image',blob,'photo.png');
-    fd.append('prompt','Remove the background completely from this product photo. Keep only the product with all details, reflections and textures preserved. Place on pure white background. Professional e-commerce quality.');
-    fd.append('size','1024x1024');
-    fd.append('response_format','b64_json');
-    const resp=await fetch('https://api.openai.com/v1/images/edits',{method:'POST',headers:{'Authorization':'Bearer '+key},body:fd});
-    if(!resp.ok){const err=await resp.json().catch(()=>({}));throw new Error(err.error?.message||'Error '+resp.status)}
-    upOv('Aplicando resultado...',90);
+    const resp=await fetch('/api/remove-bg',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({image:dataUrl,apiKey:key,model:S.cfg.model||'gpt-image-1'})
+    });
     const result=await resp.json();
-    const b64=result.data?.[0]?.b64_json;
-    if(!b64)throw new Error('No se recibió imagen');
+    if(!result.ok)throw new Error(result.error||'Error al procesar');
+    upOv('Aplicando resultado...',90);
     const img=new Image();
-    await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src='data:image/png;base64,'+b64});
+    await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=result.image});
     S.proc=img;S.bgOff=true;render();hideOv();
     toast('Fondo removido — elige un nuevo fondo');
   }catch(e){hideOv();toast('Error: '+e.message)}
   btn.disabled=false;
 }
 
-// ============ SEO (OpenAI Vision) ============
+// ============ SEO (via Worker proxy → OpenAI Vision) ============
 async function genSEO(){
   if(!S.img)return;
   const key=S.cfg.key;
@@ -648,20 +643,14 @@ async function genSEO(){
     tc.getContext('2d').drawImage(S.img,0,0,tc.width,tc.height);
     const du=tc.toDataURL('image/jpeg',.7);
     upOv('Generando texto SEO...',60);
-    const name=S.cfg.name||'Joyería';
-    const resp=await fetch('https://api.openai.com/v1/chat/completions',{
+    const resp=await fetch('/api/seo',{
       method:'POST',
-      headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},
-      body:JSON.stringify({model:'gpt-4o-mini',messages:[{role:'user',content:[
-        {type:'text',text:'Eres experto en SEO y marketing para joyerías y bisutería. Analiza esta foto de producto de "'+name+'" y genera:\n1. description: Descripción atractiva para Instagram (2-3 líneas, con emojis, en español)\n2. hashtags: 15-20 hashtags relevantes español/inglés (formato #joyeria)\n3. altText: Texto alternativo SEO web (descriptivo, español, 1 línea)\n4. filename: Nombre archivo SEO-friendly (sin extensión, formato producto-material-detalle)\n5. title: Título corto catálogo (1 línea)\nResponde SOLO JSON válido con esas 5 claves.'},
-        {type:'image_url',image_url:{url:du,detail:'low'}}
-      ]}],max_tokens:500,temperature:.7})
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({image:du,apiKey:key,businessName:S.cfg.name||'Joyería'})
     });
-    if(!resp.ok)throw new Error('Error '+resp.status);
     const result=await resp.json();
-    const raw=result.choices?.[0]?.message?.content||'';
-    const cleaned=raw.replace(/```json\n?/g,'').replace(/```\n?/g,'').trim();
-    let seo;try{seo=JSON.parse(cleaned)}catch(e){seo={description:raw,hashtags:'',altText:'',filename:'producto',title:''}}
+    if(!result.ok)throw new Error(result.error||'Error al generar');
+    const seo=result.seo;
     document.getElementById('sDesc').value=seo.description||'';
     document.getElementById('sHash').value=seo.hashtags||'';
     document.getElementById('sAlt').value=seo.altText||'';
