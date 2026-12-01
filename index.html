@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Joyería — Foto Studio</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#FAF8F5;--card:#FFFFFF;--border:#E8E4DF;--text:#2D2A26;--text2:#7A7570;--text3:#B0AAA3;
+  --gold:#C8A96E;--gold-light:#F5EFE3;--gold-dark:#A88B4A;
+  --green:#22C55E;--red:#EF4444;
+  --shadow:0 2px 12px rgba(0,0,0,.06);--radius:12px;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text)}
+
+/* ============ LAYOUT ============ */
+.shell{display:flex;height:100vh}
+
+.nav{width:200px;background:linear-gradient(180deg,#2D2A26,#3D3A36);color:#fff;display:flex;flex-direction:column;flex-shrink:0}
+.nav-brand{padding:16px;border-bottom:1px solid rgba(255,255,255,.1)}
+.nav-brand h1{font-size:15px;font-weight:600;color:var(--gold);display:flex;align-items:center;gap:8px}
+.nav-brand h1 svg{width:18px;height:18px;fill:var(--gold)}
+.nav-brand p{font-size:10px;color:rgba(255,255,255,.4);margin-top:2px}
+.nav-items{flex:1;padding:8px 6px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px;color:rgba(255,255,255,.65);transition:all .15s;margin-bottom:1px}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-item.active{background:rgba(200,169,110,.2);color:var(--gold)}
+.nav-item svg{width:16px;height:16px;fill:currentColor;flex-shrink:0}
+
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.main-header{padding:12px 20px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.main-header h2{font-size:16px;font-weight:600}
+.main-body{flex:1;overflow-y:auto;padding:16px}
+.page{display:none}.page.active{display:block}
+
+/* ============ BUTTONS ============ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-primary{background:var(--gold);color:#fff}.btn-primary:hover{background:var(--gold-dark)}.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-secondary{background:var(--gold-light);color:var(--gold-dark);border:1px solid var(--border)}.btn-secondary:hover{background:#EDE5D3}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border)}.btn-outline:hover{background:var(--gold-light)}
+.btn-danger{background:#FEF2F2;color:var(--red);border:1px solid #FECACA}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-block{width:100%}
+
+/* ============ FORMS ============ */
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;font-weight:500;margin-bottom:4px}
+.form-group input,.form-group select{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;background:var(--card)}
+.form-group input:focus{outline:none;border-color:var(--gold)}
+.form-hint{font-size:11px;color:var(--text2);margin-top:3px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+
+/* ============ STUDIO ============ */
+.studio-layout{display:flex;gap:16px;height:calc(100vh - 110px)}
+.studio-canvas{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;min-width:0}
+.studio-panel{width:280px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;flex-shrink:0}
+
+.upload-zone{border:3px dashed var(--border);border-radius:16px;padding:40px 24px;text-align:center;cursor:pointer;transition:all .3s;background:var(--card);width:100%;max-width:450px}
+.upload-zone:hover{border-color:var(--gold);background:var(--gold-light)}
+.upload-zone svg{width:48px;height:48px;fill:var(--gold);margin-bottom:10px}
+.upload-zone h2{font-size:17px;margin-bottom:4px}
+.upload-zone p{color:var(--text2);font-size:12px}
+
+.canvas-box{position:relative;display:flex;align-items:center;justify-content:center;flex:1;width:100%;overflow:hidden}
+.canvas-box canvas{max-width:100%;max-height:100%;border-radius:8px;box-shadow:var(--shadow)}
+.canvas-toolbar{display:flex;gap:4px;padding:6px 0;flex-wrap:wrap;justify-content:center}
+
+.panel-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
+.panel-section h3{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--text2);margin-bottom:10px}
+
+.slider-row{margin-bottom:8px}
+.slider-row .sl{display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px}
+.slider-row .sl span{color:var(--text2);min-width:24px;text-align:right}
+input[type=range]{width:100%;height:4px;-webkit-appearance:none;background:var(--border);border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--gold);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+
+.preset-grid{display:flex;gap:4px;flex-wrap:wrap}
+.preset-btn{padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:10px;cursor:pointer;background:var(--card);transition:all .15s;white-space:nowrap}
+.preset-btn:hover{border-color:var(--gold);background:var(--gold-light)}
+
+.bg-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.bg-opt{aspect-ratio:1;border-radius:6px;border:2px solid var(--border);cursor:pointer;transition:all .15s;overflow:hidden}
+.bg-opt:hover{border-color:var(--gold)}
+.bg-opt.active{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-light)}
+.bg-opt.checker{background:repeating-conic-gradient(#ddd 0% 25%,#fff 0% 50%) 50%/8px 8px}
+
+.size-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.size-opt{padding:6px 4px;border:2px solid var(--border);border-radius:6px;cursor:pointer;text-align:center;font-size:10px;transition:all .15s;background:var(--card)}
+.size-opt:hover{border-color:var(--gold)}
+.size-opt.active{border-color:var(--gold);background:var(--gold-light)}
+.size-opt strong{display:block;font-size:12px}
+
+/* SEO */
+.seo-box{background:var(--gold-light);border-radius:8px;padding:10px;margin-bottom:6px}
+.seo-box h4{font-size:10px;text-transform:uppercase;color:var(--gold-dark);margin-bottom:3px;display:flex;justify-content:space-between}
+.seo-box textarea,.seo-box input{width:100%;border:1px solid var(--border);border-radius:4px;padding:6px;font-size:11px;font-family:inherit;resize:vertical;background:#fff}
+.seo-copy{font-size:10px;color:var(--gold-dark);cursor:pointer;font-weight:400}.seo-copy:hover{text-decoration:underline}
+
+/* ============ GALLERY ============ */
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.gallery-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:all .2s}
+.gallery-item:hover{box-shadow:0 4px 16px rgba(0,0,0,.1);transform:translateY(-2px)}
+.gallery-item img{width:100%;aspect-ratio:1;object-fit:cover}
+.gallery-item .gm{padding:8px}
+.gallery-item .gm h4{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gallery-item .gm p{font-size:10px;color:var(--text2)}
+.gallery-empty{text-align:center;padding:48px 20px;color:var(--text2)}
+.gallery-empty svg{width:40px;height:40px;fill:var(--border);margin-bottom:8px}
+
+/* ============ SETTINGS ============ */
+.settings-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:700px}
+
+/* ============ OVERLAY / TOAST / MODAL ============ */
+.overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1000;color:#fff;gap:12px}
+.overlay.hidden{display:none}
+.spinner{width:36px;height:36px;border:3px solid rgba(255,255,255,.3);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.overlay p{font-size:14px;text-align:center;max-width:280px}
+.pbar{width:180px;height:4px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden}
+.pfill{height:100%;background:var(--gold);border-radius:2px;transition:width .3s;width:0%}
+
+.toast{position:fixed;bottom:16px;right:16px;background:#2D2A26;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;max-width:320px}
+.toast.show{opacity:1}
+
+.modal-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:900;display:flex;align-items:center;justify-content:center}
+.modal-bg.hidden{display:none}
+.modal{background:var(--card);border-radius:12px;padding:20px;max-width:500px;width:90%;max-height:80vh;overflow-y:auto}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:900px){
+  .nav{width:52px}.nav-brand p,.nav-item span{display:none}.nav-brand h1 span{display:none}.nav-brand h1{justify-content:center}.nav-item{justify-content:center;padding:10px 6px}
+  .studio-layout{flex-direction:column;height:auto}.studio-panel{width:100%}.studio-canvas{min-height:35vh}
+  .settings-cols{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .nav{position:fixed;bottom:0;left:0;right:0;width:100%;height:50px;flex-direction:row;z-index:100}
+  .nav-brand{display:none}.nav-items{display:flex;padding:0}.nav-item{flex:1;flex-direction:column;padding:6px 2px;font-size:9px;gap:1px;border-radius:0;margin:0}.nav-item svg{width:18px;height:18px}
+  .main{padding-bottom:50px}.main-body{padding:10px}
+  .studio-layout{height:auto}.gallery-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <nav class="nav">
+    <div class="nav-brand">
+      <h1><svg viewBox="0 0 24 24"><path d="M12 2L9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61z"/></svg><span id="brandName">Joyería</span></h1>
+      <p>Command Center</p>
+    </div>
+    <div class="nav-items">
+      <div class="nav-item active" onclick="showPage('studio')">
+        <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+        <span>Foto Studio</span>
+      </div>
+      <div class="nav-item" onclick="showPage('gallery')">
+        <svg viewBox="0 0 24 24"><path d="M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z"/></svg>
+        <span>Galería</span>
+      </div>
+      <div class="nav-item" onclick="showPage('settings')">
+        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1115.6 12 3.6 3.6 0 0112 15.6z"/></svg>
+        <span>Settings</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main">
+    <!-- FOTO STUDIO -->
+    <div class="page active" id="page-studio">
+      <div class="main-header">
+        <h2>Foto Studio</h2>
+        <button class="btn btn-outline btn-sm" onclick="resetStudio()" id="btnNew" style="display:none;margin-left:auto">+ Nueva Foto</button>
+      </div>
+      <div class="main-body" style="padding:12px;overflow:hidden">
+        <div class="studio-layout">
+          <div class="studio-canvas">
+            <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+              <svg viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z"/></svg>
+              <h2>Sube tu foto</h2>
+              <p>Toca aquí o arrastra la imagen</p>
+              <p style="margin-top:6px;font-size:11px;color:var(--gold)">JPG, PNG — celular o computadora</p>
+              <input type="file" id="fileInput" accept="image/*" capture="environment" style="display:none">
+            </div>
+            <div class="canvas-box" id="canvasBox" style="display:none"><canvas id="cv"></canvas></div>
+            <div class="canvas-toolbar" id="toolbar" style="display:none">
+              <button class="btn btn-outline btn-sm" onclick="zoom(-1)">−</button>
+              <button class="btn btn-outline btn-sm" onclick="zoom(0)">Ajustar</button>
+              <button class="btn btn-outline btn-sm" onclick="zoom(1)">+</button>
+              <button class="btn btn-outline btn-sm" onclick="S.rotation=(S.rotation+90)%360;render()">↻ Rotar</button>
+              <button class="btn btn-outline btn-sm" onclick="S.flipped=!S.flipped;render()">↔ Voltear</button>
+            </div>
+          </div>
+
+          <div class="studio-panel" id="panel" style="display:none">
+            <!-- PRESETS -->
+            <div class="panel-section">
+              <h3>Mejora Rápida</h3>
+              <div class="preset-grid">
+                <button class="preset-btn" onclick="preset('auto')">✨ Auto</button>
+                <button class="preset-btn" onclick="preset('jewelry')">💎 Joyería</button>
+                <button class="preset-btn" onclick="preset('bright')">☀️ Brillante</button>
+                <button class="preset-btn" onclick="preset('warm')">🌅 Cálido</button>
+                <button class="preset-btn" onclick="preset('cool')">❄️ Frío</button>
+                <button class="preset-btn" onclick="preset('reset')">↩ Original</button>
+              </div>
+            </div>
+            <!-- FILTERS -->
+            <div class="panel-section">
+              <h3>Ajustes</h3>
+              <div class="slider-row"><div class="sl">Brillo<span id="vB">0</span></div><input type="range" id="sB" min="-100" max="100" value="0" oninput="upSliders()"></div>
+              <div class="slider-row"><div class="sl">Contraste<span id="vC">0</span></div><input type="range" id="sC" min="-100" max="100" value="0" oninput="upSliders()"></div>
+              <div class="slider-row"><div class="sl">Saturación<span id="vS">0</span></div><input type="range" id="sS" min="-100" max="100" value="0" oninput="upSliders()"></div>
+              <div class="slider-row"><div class="sl">Nitidez<span id="vSh">0</span></div><input type="range" id="sSh" min="0" max="100" value="0" oninput="upSliders()"></div>
+              <div class="slider-row"><div class="sl">Calidez<span id="vW">0</span></div><input type="range" id="sW" min="-50" max="50" value="0" oninput="upSliders()"></div>
+              <div class="slider-row"><div class="sl">Viñeta<span id="vV">0</span></div><input type="range" id="sV" min="0" max="100" value="0" oninput="upSliders()"></div>
+            </div>
+            <!-- BACKGROUND -->
+            <div class="panel-section">
+              <h3>Fondo</h3>
+              <button class="btn btn-secondary btn-block btn-sm" onclick="removeBg()" id="btnBg" style="margin-bottom:8px">✂️ Quitar Fondo (IA)</button>
+              <div class="bg-grid">
+                <div class="bg-opt checker active" onclick="setBg('none')" title="Transparente"></div>
+                <div class="bg-opt" style="background:#FFFFFF" onclick="setBg('#FFFFFF')" title="Blanco"></div>
+                <div class="bg-opt" style="background:#F5F5F5" onclick="setBg('#F5F5F5')" title="Gris"></div>
+                <div class="bg-opt" style="background:#1A1A1A" onclick="setBg('#1A1A1A')" title="Negro"></div>
+                <div class="bg-opt" style="background:linear-gradient(135deg,#F5EFE3,#E8DFD0)" onclick="setBg('gc')" title="Crema"></div>
+                <div class="bg-opt" style="background:linear-gradient(135deg,#FDF2F8,#FCE7F3)" onclick="setBg('gp')" title="Rosa"></div>
+                <div class="bg-opt" style="background:linear-gradient(135deg,#2D2A26,#4A4540)" onclick="setBg('gd')" title="Elegante"></div>
+                <div class="bg-opt" style="background:linear-gradient(135deg,#C8A96E,#E8D5A8)" onclick="setBg('gg')" title="Dorado"></div>
+                <div class="bg-opt" style="background:linear-gradient(180deg,#fff,#f0f0f0)" onclick="setBg('gs')" title="Suave"></div>
+                <div class="bg-opt" style="background:var(--gold-light);display:flex;align-items:center;justify-content:center;font-size:12px" onclick="document.getElementById('bgPick').click()" title="Color">🎨</div>
+              </div>
+              <input type="color" id="bgPick" style="display:none" onchange="setBg(this.value)">
+            </div>
+            <!-- SIZE -->
+            <div class="panel-section">
+              <h3>Tamaño Instagram</h3>
+              <div class="size-grid">
+                <div class="size-opt active" onclick="setSize('sq')" data-s="sq"><strong>1:1</strong>Feed</div>
+                <div class="size-opt" onclick="setSize('pt')" data-s="pt"><strong>4:5</strong>Retrato</div>
+                <div class="size-opt" onclick="setSize('st')" data-s="st"><strong>9:16</strong>Historia</div>
+                <div class="size-opt" onclick="setSize('og')" data-s="og"><strong>Orig</strong></div>
+              </div>
+            </div>
+            <!-- SEO -->
+            <div class="panel-section">
+              <h3>SEO & Texto</h3>
+              <button class="btn btn-secondary btn-block btn-sm" onclick="genSEO()" id="btnSEO" style="margin-bottom:6px">🤖 Generar Descripción + Hashtags</button>
+              <div id="seoOut" style="display:none">
+                <div class="seo-box"><h4>Descripción <span class="seo-copy" onclick="cpTxt('sDesc')">Copiar</span></h4><textarea id="sDesc" rows="3"></textarea></div>
+                <div class="seo-box"><h4>Hashtags <span class="seo-copy" onclick="cpTxt('sHash')">Copiar</span></h4><textarea id="sHash" rows="2"></textarea></div>
+                <div class="seo-box"><h4>Alt Text <span class="seo-copy" onclick="cpTxt('sAlt')">Copiar</span></h4><textarea id="sAlt" rows="1"></textarea></div>
+                <div class="seo-box"><h4>Nombre Archivo</h4><input type="text" id="sFn"></div>
+              </div>
+            </div>
+            <!-- DOWNLOAD -->
+            <div class="panel-section">
+              <h3>Descargar</h3>
+              <button class="btn btn-primary btn-block" onclick="dl('jpg')" style="margin-bottom:6px">📥 JPG para Instagram</button>
+              <button class="btn btn-secondary btn-block btn-sm" onclick="dl('png')" style="margin-bottom:6px">📥 PNG (transparencia)</button>
+              <button class="btn btn-outline btn-block btn-sm" onclick="saveGal()">💾 Guardar en Galería</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GALLERY -->
+    <div class="page" id="page-gallery">
+      <div class="main-header"><h2>Galería</h2><span style="margin-left:auto;font-size:12px;color:var(--text2)" id="galCount"></span></div>
+      <div class="main-body">
+        <div class="gallery-grid" id="galGrid"></div>
+        <div class="gallery-empty" id="galEmpty">
+          <svg viewBox="0 0 24 24"><path d="M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z"/></svg>
+          <h3>No hay fotos guardadas</h3>
+          <p>Las fotos que guardes aparecerán aquí</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="main-header"><h2>Configuración</h2></div>
+      <div class="main-body">
+        <div class="settings-cols">
+          <div class="card">
+            <h3 style="font-size:14px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)">🤖 OpenAI API</h3>
+            <div class="form-group">
+              <label>API Key</label>
+              <input type="password" id="cfgKey" placeholder="sk-...">
+              <div class="form-hint">Para quitar fondos y texto SEO. <a href="https://platform.openai.com/api-keys" target="_blank" style="color:var(--gold)">Obtener Key</a></div>
+            </div>
+            <div class="form-group">
+              <label>Modelo de imagen</label>
+              <select id="cfgModel">
+                <option value="gpt-image-1">GPT Image 1 (mejor)</option>
+                <option value="dall-e-2">DALL-E 2 (rápido)</option>
+              </select>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:14px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)">🏪 Negocio</h3>
+            <div class="form-group">
+              <label>Nombre del Negocio</label>
+              <input type="text" id="cfgName" placeholder="Mi Joyería">
+              <div class="form-hint">Se usa en textos SEO y en la app</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:16px">
+          <button class="btn btn-primary" onclick="saveCfg()">Guardar Configuración</button>
+          <span id="cfgOk" style="margin-left:10px;color:var(--green);font-size:12px;display:none">✓ Guardado</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Overlay -->
+<div class="overlay hidden" id="ov">
+  <div class="spinner"></div>
+  <p id="ovTxt">Procesando...</p>
+  <div class="pbar"><div class="pfill" id="ovBar"></div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- Gallery modal -->
+<div class="modal-bg hidden" id="galModal" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 id="gmTitle" style="font-size:15px">Imagen</h3>
+      <button class="btn btn-outline btn-sm" onclick="document.getElementById('galModal').classList.add('hidden')">✕</button>
+    </div>
+    <img id="gmImg" style="width:100%;border-radius:8px;margin-bottom:10px">
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-primary btn-sm" onclick="dlGalImg()">📥 Descargar</button>
+      <button class="btn btn-danger btn-sm" onclick="delGalImg()" style="margin-left:auto">🗑️ Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ STATE ============
+const S = {
+  img:null, proc:null, bgOff:false, bg:'none', sz:'sq', rot:0, flipped:false, zm:1,
+  f:{b:0,c:0,s:0,sh:0,w:0,v:0},
+  cfg: JSON.parse(localStorage.getItem('jcc_cfg')||'{}'),
+  gal: JSON.parse(localStorage.getItem('jcc_gal')||'[]'),
+  gmIdx: -1,
+};
+
+const cv = document.getElementById('cv');
+const cx = cv.getContext('2d',{willReadFrequently:true});
+
+// Init settings UI
+function initCfg(){
+  document.getElementById('cfgKey').value = S.cfg.key||'';
+  document.getElementById('cfgName').value = S.cfg.name||'';
+  document.getElementById('cfgModel').value = S.cfg.model||'gpt-image-1';
+  if(S.cfg.name){document.getElementById('brandName').textContent=S.cfg.name;document.title=S.cfg.name+' — Foto Studio'}
+}
+initCfg();
+
+// ============ NAV ============
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  const idx={studio:0,gallery:1,settings:2}[p];
+  document.querySelectorAll('.nav-item')[idx].classList.add('active');
+  if(p==='gallery')renderGal();
+}
+
+// ============ FILE INPUT ============
+const fi = document.getElementById('fileInput');
+const uz = document.getElementById('uploadZone');
+fi.addEventListener('change',e=>{if(e.target.files[0])loadImg(e.target.files[0])});
+uz.addEventListener('dragover',e=>{e.preventDefault();uz.style.borderColor='var(--gold)'});
+uz.addEventListener('dragleave',e=>{e.preventDefault();uz.style.borderColor=''});
+uz.addEventListener('drop',e=>{e.preventDefault();uz.style.borderColor='';if(e.dataTransfer.files[0])loadImg(e.dataTransfer.files[0])});
+
+function loadImg(file){
+  const r=new FileReader();
+  r.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      S.img=img;S.proc=null;S.bgOff=false;S.rot=0;S.flipped=false;S.zm=1;
+      rstF();showEditor();render();
+      toast('Foto cargada — mejórala con los ajustes');
+    };
+    img.src=e.target.result;
+  };
+  r.readAsDataURL(file);
+}
+
+function showEditor(){
+  uz.style.display='none';
+  document.getElementById('canvasBox').style.display='flex';
+  document.getElementById('toolbar').style.display='flex';
+  document.getElementById('panel').style.display='flex';
+  document.getElementById('btnNew').style.display='';
+}
+
+function resetStudio(){
+  S.img=null;S.proc=null;S.bgOff=false;S.rot=0;S.flipped=false;S.zm=1;rstF();
+  uz.style.display='';
+  document.getElementById('canvasBox').style.display='none';
+  document.getElementById('toolbar').style.display='none';
+  document.getElementById('panel').style.display='none';
+  document.getElementById('btnNew').style.display='none';
+  document.getElementById('seoOut').style.display='none';
+  fi.value='';
+}
+
+// ============ RENDER ============
+const grads={gc:['135','#F5EFE3','#E8DFD0'],gp:['135','#FDF2F8','#FCE7F3'],gd:['135','#2D2A26','#4A4540'],gg:['135','#C8A96E','#E8D5A8'],gs:['180','#ffffff','#f0f0f0']};
+
+function render(){
+  const img=S.proc||S.img; if(!img)return;
+  const iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height;
+  let w,h;
+  switch(S.sz){
+    case'sq':w=h=Math.max(iw,ih);break;
+    case'pt':w=Math.max(iw,ih);h=w*5/4;break;
+    case'st':w=Math.max(iw,ih);h=w*16/9;break;
+    default:w=iw;h=ih;
+  }
+  const mx=2048;if(w>mx||h>mx){const r=mx/Math.max(w,h);w=Math.round(w*r);h=Math.round(h*r)}
+  cv.width=w;cv.height=h;
+  drawBg(cx,w,h);
+  cx.save();cx.translate(w/2,h/2);cx.rotate(S.rot*Math.PI/180);
+  if(S.flipped)cx.scale(-1,1);
+  const sc=Math.min(w/iw,h/ih)*.9;
+  cx.drawImage(img,-iw*sc/2,-ih*sc/2,iw*sc,ih*sc);
+  cx.restore();
+  applyF(cx,w,h);
+}
+
+function drawBg(c,w,h){
+  const bg=S.bg;
+  if(bg==='none'){const s=12;for(let y=0;y<h;y+=s)for(let x=0;x<w;x+=s){c.fillStyle=((x/s+y/s)%2===0)?'#fff':'#e0e0e0';c.fillRect(x,y,s,s)}return}
+  if(grads[bg]){
+    const[a,c1,c2]=grads[bg];const rad=parseInt(a)*Math.PI/180;
+    const g=c.createLinearGradient(w/2-Math.cos(rad)*w/2,h/2-Math.sin(rad)*h/2,w/2+Math.cos(rad)*w/2,h/2+Math.sin(rad)*h/2);
+    g.addColorStop(0,c1);g.addColorStop(1,c2);c.fillStyle=g;c.fillRect(0,0,w,h);return;
+  }
+  c.fillStyle=bg;c.fillRect(0,0,w,h);
+}
+
+function applyF(c,w,h){
+  const f=S.f;if(!Object.values(f).some(v=>v!==0))return;
+  const id=c.getImageData(0,0,w,h),d=id.data;
+  const br=f.b/100,co=(f.c+100)/100,sa=(f.s+100)/100,wa=f.w/100;
+  for(let i=0;i<d.length;i+=4){
+    let r=d[i],g=d[i+1],b=d[i+2];
+    if(br!==0){r+=255*br;g+=255*br;b+=255*br}
+    if(co!==1){r=(r-128)*co+128;g=(g-128)*co+128;b=(b-128)*co+128}
+    if(sa!==1){const gr=.2126*r+.7152*g+.0722*b;r=gr+sa*(r-gr);g=gr+sa*(g-gr);b=gr+sa*(b-gr)}
+    if(wa!==0){r+=wa*30;b-=wa*30}
+    d[i]=Math.max(0,Math.min(255,r));d[i+1]=Math.max(0,Math.min(255,g));d[i+2]=Math.max(0,Math.min(255,b));
+  }
+  c.putImageData(id,0,0);
+  if(f.sh>0){const a=f.sh/100;c.globalAlpha=a*.5;c.globalCompositeOperation='luminosity';c.filter='contrast('+(1+a)+') brightness('+(1+a*.1)+')';c.drawImage(cv,0,0);c.filter='none';c.globalCompositeOperation='source-over';c.globalAlpha=1}
+  if(f.v>0){const cx2=w/2,cy=h/2,rad=Math.max(w,h)*.7;const g=c.createRadialGradient(cx2,cy,rad*.4,cx2,cy,rad);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,'+(f.v/100*.7)+')');c.fillStyle=g;c.fillRect(0,0,w,h)}
+}
+
+// ============ SLIDERS ============
+const slMap=[['sB','vB','b'],['sC','vC','c'],['sS','vS','s'],['sSh','vSh','sh'],['sW','vW','w'],['sV','vV','v']];
+function upSliders(){
+  slMap.forEach(([sid,vid,key])=>{const v=parseInt(document.getElementById(sid).value);S.f[key]=v;document.getElementById(vid).textContent=v});
+  render();
+}
+function rstF(){
+  Object.keys(S.f).forEach(k=>S.f[k]=0);
+  slMap.forEach(([sid,vid])=>{document.getElementById(sid).value=0;document.getElementById(vid).textContent='0'});
+}
+function preset(n){
+  const p={auto:{b:10,c:15,s:15,sh:30,w:5,v:10},jewelry:{b:5,c:20,s:25,sh:50,w:-5,v:15},bright:{b:20,c:10,s:10,sh:20,w:0,v:0},warm:{b:5,c:10,s:15,sh:15,w:25,v:20},cool:{b:5,c:15,s:10,sh:20,w:-25,v:10},reset:{b:0,c:0,s:0,sh:0,w:0,v:0}}[n];
+  if(!p)return;Object.assign(S.f,p);
+  slMap.forEach(([sid,vid,key])=>{document.getElementById(sid).value=p[key];document.getElementById(vid).textContent=p[key]});
+  render();toast(n==='reset'?'Filtros reiniciados':'Preset aplicado');
+}
+
+// ============ BACKGROUND ============
+function setBg(v){
+  S.bg=v;
+  document.querySelectorAll('.bg-opt').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.bg-opt').forEach(el=>{const oc=el.getAttribute('onclick')||'';if(oc.includes("'"+v+"'"))el.classList.add('active')});
+  render();
+}
+
+// ============ REMOVE BG (OpenAI) ============
+async function removeBg(){
+  if(!S.img)return;
+  const key=S.cfg.key;
+  if(!key){toast('Configura tu API Key en Settings');showPage('settings');return}
+
+  const btn=document.getElementById('btnBg');btn.disabled=true;
+  showOv('Enviando foto a la IA...',20);
+
+  try{
+    const tc=document.createElement('canvas');
+    const iw=S.img.naturalWidth||S.img.width,ih=S.img.naturalHeight||S.img.height;
+    const sc=Math.min(1,1024/Math.max(iw,ih));
+    tc.width=Math.round(iw*sc);tc.height=Math.round(ih*sc);
+    tc.getContext('2d').drawImage(S.img,0,0,tc.width,tc.height);
+
+    const blob=await new Promise(r=>tc.toBlob(r,'image/png'));
+
+    upOv('Procesando con IA...',50);
+
+    const model=S.cfg.model||'gpt-image-1';
+    const fd=new FormData();
+    fd.append('model',model);
+    fd.append('image',blob,'photo.png');
+    fd.append('prompt','Remove the background completely from this product photo. Keep only the product with all details, reflections and textures preserved. Place on pure white background. Professional e-commerce quality.');
+    fd.append('size','1024x1024');
+    fd.append('response_format','b64_json');
+
+    const resp=await fetch('https://api.openai.com/v1/images/edits',{
+      method:'POST',
+      headers:{'Authorization':'Bearer '+key},
+      body:fd
+    });
+
+    if(!resp.ok){
+      const err=await resp.json().catch(()=>({}));
+      throw new Error(err.error?.message||'Error '+resp.status);
+    }
+
+    upOv('Aplicando resultado...',90);
+    const result=await resp.json();
+    const b64=result.data?.[0]?.b64_json;
+    if(!b64)throw new Error('No se recibió imagen');
+
+    const img=new Image();
+    await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src='data:image/png;base64,'+b64});
+
+    S.proc=img;S.bgOff=true;
+    render();hideOv();
+    toast('Fondo removido — elige un nuevo fondo');
+  }catch(e){
+    hideOv();toast('Error: '+e.message);
+  }
+  btn.disabled=false;
+}
+
+// ============ SEO (OpenAI Vision) ============
+async function genSEO(){
+  if(!S.img)return;
+  const key=S.cfg.key;
+  if(!key){toast('Configura tu API Key en Settings');showPage('settings');return}
+
+  const btn=document.getElementById('btnSEO');btn.disabled=true;
+  showOv('Analizando producto...',30);
+
+  try{
+    const tc=document.createElement('canvas');
+    const iw=S.img.naturalWidth||S.img.width,ih=S.img.naturalHeight||S.img.height;
+    const sc=Math.min(1,512/Math.max(iw,ih));
+    tc.width=Math.round(iw*sc);tc.height=Math.round(ih*sc);
+    tc.getContext('2d').drawImage(S.img,0,0,tc.width,tc.height);
+    const du=tc.toDataURL('image/jpeg',.7);
+
+    upOv('Generando texto SEO...',60);
+
+    const name=S.cfg.name||'Joyería';
+    const resp=await fetch('https://api.openai.com/v1/chat/completions',{
+      method:'POST',
+      headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'gpt-4o-mini',
+        messages:[{role:'user',content:[
+          {type:'text',text:'Eres experto en SEO y marketing para joyerías y bisutería. Analiza esta foto de producto de "'+name+'" y genera:\\n1. description: Descripción atractiva para Instagram (2-3 líneas, con emojis, en español)\\n2. hashtags: 15-20 hashtags relevantes español/inglés (formato #joyeria)\\n3. altText: Texto alternativo SEO web (descriptivo, español, 1 línea)\\n4. filename: Nombre archivo SEO-friendly (sin extensión, formato producto-material-detalle)\\n5. title: Título corto catálogo (1 línea)\\nResponde SOLO JSON válido con esas 5 claves.'},
+          {type:'image_url',image_url:{url:du,detail:'low'}}
+        ]}],
+        max_tokens:500,temperature:.7
+      })
+    });
+
+    if(!resp.ok)throw new Error('Error '+resp.status);
+    const result=await resp.json();
+    const raw=result.choices?.[0]?.message?.content||'';
+    const cleaned=raw.replace(/```json\\n?/g,'').replace(/```\\n?/g,'').trim();
+
+    let seo;
+    try{seo=JSON.parse(cleaned)}catch(e){seo={description:raw,hashtags:'',altText:'',filename:'producto',title:''}}
+
+    document.getElementById('sDesc').value=seo.description||'';
+    document.getElementById('sHash').value=seo.hashtags||'';
+    document.getElementById('sAlt').value=seo.altText||'';
+    document.getElementById('sFn').value=seo.filename||'producto';
+    document.getElementById('seoOut').style.display='block';
+
+    hideOv();toast('Texto SEO generado');
+  }catch(e){
+    hideOv();toast('Error: '+e.message);
+  }
+  btn.disabled=false;
+}
+
+function cpTxt(id){const el=document.getElementById(id);el.select();document.execCommand('copy');toast('Copiado')}
+
+// ============ SIZE / ZOOM ============
+function setSize(s){S.sz=s;document.querySelectorAll('.size-opt').forEach(el=>el.classList.toggle('active',el.dataset.s===s));render()}
+function zoom(d){if(d===0)S.zm=1;else S.zm=Math.max(.3,Math.min(3,S.zm+d*.25));cv.style.transform='scale('+S.zm+')'}
+
+// ============ DOWNLOAD ============
+function dl(fmt){
+  if(!S.img)return;
+  const img=S.proc||S.img;
+  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+  let ew,eh;
+  switch(S.sz){case'sq':ew=eh=1080;break;case'pt':ew=1080;eh=1350;break;case'st':ew=1080;eh=1920;break;default:{const r=Math.min(1080/iw,1080/ih);ew=Math.round(iw*r);eh=Math.round(ih*r)}}
+
+  const ec=document.createElement('canvas');ec.width=ew;ec.height=eh;
+  const ec2=ec.getContext('2d');
+
+  const transp=fmt==='png'&&S.bgOff&&S.bg==='none';
+  if(!transp)drawBg(ec2,ew,eh);
+
+  ec2.save();ec2.translate(ew/2,eh/2);ec2.rotate(S.rot*Math.PI/180);
+  if(S.flipped)ec2.scale(-1,1);
+  const sc=Math.min(ew/iw,eh/ih)*.9;
+  ec2.drawImage(img,-iw*sc/2,-ih*sc/2,iw*sc,ih*sc);ec2.restore();
+
+  if(Object.values(S.f).some(v=>v!==0))applyF(ec2,ew,eh);
+
+  const fn=document.getElementById('sFn')?.value||'joyeria-foto';
+  const ext=fmt==='png'?'png':'jpg';
+  ec.toBlob(blob=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download=fn+'.'+ext;a.click();URL.revokeObjectURL(a.href);
+    toast('Descargada — lista para Instagram');
+  },fmt==='png'?'image/png':'image/jpeg',fmt==='png'?undefined:.95);
+}
+
+// ============ GALLERY (localStorage) ============
+function saveGal(){
+  if(!S.img)return;
+  // Save thumbnail (smaller for localStorage)
+  const tc=document.createElement('canvas');
+  const tw=400,th=400;tc.width=tw;tc.height=th;
+  const tc2=tc.getContext('2d');
+  drawBg(tc2,tw,th);
+  const img=S.proc||S.img;
+  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+  const sc=Math.min(tw/iw,th/ih)*.9;
+  tc2.save();tc2.translate(tw/2,th/2);tc2.rotate(S.rot*Math.PI/180);
+  if(S.flipped)tc2.scale(-1,1);
+  tc2.drawImage(img,-iw*sc/2,-ih*sc/2,iw*sc,ih*sc);tc2.restore();
+  if(Object.values(S.f).some(v=>v!==0))applyF(tc2,tw,th);
+
+  const du=tc.toDataURL('image/jpeg',.8);
+  const fn=document.getElementById('sFn')?.value||'foto-'+Date.now();
+  const item={name:fn,date:new Date().toISOString(),data:du};
+
+  S.gal.unshift(item);
+  // Keep max 100 items, trim if localStorage gets full
+  if(S.gal.length>100)S.gal=S.gal.slice(0,100);
+  try{
+    localStorage.setItem('jcc_gal',JSON.stringify(S.gal));
+    toast('Guardada en galería');
+  }catch(e){
+    // localStorage full, remove oldest
+    S.gal=S.gal.slice(0,50);
+    try{localStorage.setItem('jcc_gal',JSON.stringify(S.gal));toast('Guardada (se limpiaron fotos antiguas)')}
+    catch(e2){toast('Error: almacenamiento lleno')}
+  }
+}
+
+function renderGal(){
+  const grid=document.getElementById('galGrid');
+  const empty=document.getElementById('galEmpty');
+  const count=document.getElementById('galCount');
+
+  if(!S.gal.length){empty.style.display='';grid.innerHTML='';count.textContent='';return}
+  empty.style.display='none';
+  count.textContent=S.gal.length+' fotos';
+
+  grid.innerHTML=S.gal.map((item,i)=>{
+    const d=item.date?new Date(item.date).toLocaleDateString('es'):'';
+    return '<div class="gallery-item" onclick="openGal('+i+')"><img src="'+item.data+'" loading="lazy"><div class="gm"><h4>'+item.name+'</h4><p>'+d+'</p></div></div>';
+  }).join('');
+}
+
+function openGal(i){
+  S.gmIdx=i;
+  const item=S.gal[i];
+  document.getElementById('gmTitle').textContent=item.name;
+  document.getElementById('gmImg').src=item.data;
+  document.getElementById('galModal').classList.remove('hidden');
+}
+
+function dlGalImg(){
+  const item=S.gal[S.gmIdx];if(!item)return;
+  const a=document.createElement('a');a.href=item.data;a.download=item.name+'.jpg';a.click();
+}
+
+function delGalImg(){
+  if(!confirm('¿Eliminar esta foto?'))return;
+  S.gal.splice(S.gmIdx,1);
+  localStorage.setItem('jcc_gal',JSON.stringify(S.gal));
+  document.getElementById('galModal').classList.add('hidden');
+  renderGal();toast('Eliminada');
+}
+
+// ============ SETTINGS ============
+function saveCfg(){
+  S.cfg={
+    key:document.getElementById('cfgKey').value.trim(),
+    name:document.getElementById('cfgName').value.trim(),
+    model:document.getElementById('cfgModel').value,
+  };
+  localStorage.setItem('jcc_cfg',JSON.stringify(S.cfg));
+  if(S.cfg.name){document.getElementById('brandName').textContent=S.cfg.name;document.title=S.cfg.name+' — Foto Studio'}
+  const ok=document.getElementById('cfgOk');ok.style.display='inline';setTimeout(()=>ok.style.display='none',3000);
+  toast('Configuración guardada');
+}
+
+// ============ UTILS ============
+function showOv(t,p){document.getElementById('ov').classList.remove('hidden');document.getElementById('ovTxt').textContent=t;document.getElementById('ovBar').style.width=p+'%'}
+function upOv(t,p){document.getElementById('ovTxt').textContent=t;document.getElementById('ovBar').style.width=p+'%'}
+function hideOv(){document.getElementById('ov').classList.add('hidden')}
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),3000)}
+</script>
+</body>
+</html>
